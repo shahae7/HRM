@@ -1,0 +1,51 @@
+name: HRM-FRONTEND-DEPLOY
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to deploy'
+        required: true
+        default: 'development'
+        type: string
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy frontend over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          script: |
+            set -e
+
+            echo "===== Frontend Deployment Started ====="
+
+            cd /home/anbu/project/HRM-frontend
+
+            BRANCH="${{ github.event.inputs.branch }}"
+            echo "Deploying branch: $BRANCH"
+
+            git fetch origin
+            git checkout $BRANCH
+            git reset --hard origin/$BRANCH
+            git clean -fd
+
+            npm ci
+            npm run build
+
+            if [ ! -d "dist" ]; then
+              echo "Build folder missing"
+              exit 1
+            fi
+
+            sudo nginx -t
+            sudo systemctl reload nginx
+
+            echo "===== Frontend Deployment Finished ====="

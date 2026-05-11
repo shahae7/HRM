@@ -1,0 +1,18 @@
+export const ROUTES = {
+  signin: '/signin',
+  signup: '/signup',
+  forgotPassword: '/forgot-password',
+  signupOtp: '/signup/otp',
+  verifySignupOtp: '/signup/verify-otp',
+  dashboard: '/dashboard',
+  employees: '/dashboard/employees',
+  attendance: '/dashboard/attendance',
+  workfromhome: '/dashboard/workfromhome',
+  department: '/dashboard/department',
+  stack: '/dashboard/stack',
+  attendanceSummary: '/dashboard/attendance-summary',
+  attendanceLogs: '/dashboard/attendance-logs',
+  holidays: '/dashboard/holidays',
+  leaves: '/dashboard/leaves',
+  users: '/dashboard/users',
+} as const

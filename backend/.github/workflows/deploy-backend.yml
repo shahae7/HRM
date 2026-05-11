@@ -1,0 +1,35 @@
+name: HRM-BACKEND-DEPLOY
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+         description: 'Branch to deploy'
+         required: true
+         default: 'development'
+         type: string
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy backend over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          script: |
+            set -e
+            cd /home/anbu/project/HRM-backend
+            git fetch origin
+            git checkout development
+            git reset --hard origin/development
+            git clean -fd
+            source venv/bin/activate
+            pip install -r requirements.txt
+            pm2 reload hrm-backend --update-env
+            pm2 save
+            pm2 ls
